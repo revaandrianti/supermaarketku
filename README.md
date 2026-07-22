@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-    <img src="https://img.shields.io/badge/Laravel-13.x-red?style=for-the-badge&logo=laravel" alt="Laravel Version">
-    <img src="https://img.shields.io/badge/PHP-8.5-blue?style=for-the-badge&logo=php" alt="PHP Version">
+    <img src="https://img.shields.io/badge/Laravel-12.x-red?style=for-the-badge&logo=laravel" alt="Laravel Version">
+    <img src="https://img.shields.io/badge/PHP-8.3%20%2F%208.5-blue?style=for-the-badge&logo=php" alt="PHP Version">
     <img src="https://img.shields.io/badge/MySQL-Database-orange?style=for-the-badge&logo=mysql" alt="MySQL">
     <img src="https://img.shields.io/badge/Tailwind--CSS-UI-blueviolet?style=for-the-badge&logo=tailwind-css" alt="Tailwind CSS">
 </p>
@@ -19,36 +19,191 @@
 
 ## 📌 Tentang SupermarketKu
 
-**SupermarketKu** adalah platform sistem kasir (*Point of Sales*) dan manajemen inventaris toko retail yang dirancang untuk memberikan kemudahan transaksi secara cepat, akurat, dan aman. Aplikasi ini mengintegrasikan pencatatan stok barang, transaksi kasir otomatis, hingga pelaporan omzet dalam satu dasbor terpusat.
+SupermarketKu adalah aplikasi web Point of Sale (POS) dan manajemen toko retail berbasis Laravel. Aplikasi ini dirancang untuk membantu pemilik toko, admin, kasir, dan staf gudang dalam mengelola penjualan, stok barang, pembelian, pelanggan, serta laporan usaha secara terintegrasi.
 
 ---
 
-## 👥 Sistem Hak Akses (Multi-User)
+## ✨ Fitur Utama
 
-Aplikasi ini dilengkapi dengan pengaman rute berbasis *Custom Middleware* (`CheckRole`) untuk memisahkan wewenang staf toko:
-
-1. **Owner / Pemilik Toko (Role ID: 1)**
-   * Mengelola data semua pegawai/staf.
-   * Memantau grafik analisis penjualan dan statistik omzet harian/bulanan.
-   * Akses penuh ke seluruh menu (Produk, Kategori, Supplier, Pembelian Stok, dll).
-   * Bisa membuka halaman transaksi Kasir / POS.
-
-2. **Admin (Role ID: 1)**
-   * Memiliki akses operasional yang setara dengan Owner untuk mengelola produk, transaksi, dan stok opname guna membantu jalannya bisnis.
-
-3. **Kasir (Role ID: 2)**
-   * Akses langsung dikunci (*auto-redirect*) menuju halaman utama **Kasir / POS**.
-   * Melayani *scan* produk, pengelolaan keranjang belanja, cetak struk nota pembayaran, dan kalkulasi uang kembalian.
-   * Menu sensitif seperti grafik keuangan dan kelola pegawai disembunyikan dan diproteksi dari akses manual.
+- Sistem kasir / POS untuk transaksi cepat dan terstruktur.
+- Pencatatan transaksi penjualan lengkap dengan detail item, diskon, pajak, dan total akhir.
+- Manajemen produk, kategori, supplier, pelanggan, dan promosi.
+- Pembelian stok dari supplier dan pencatatan pergerakan stok.
+- Laporan penjualan dalam format PDF dan Excel.
+- Hak akses berbasis peran: Owner, Admin, Kasir, dan Gudang.
+- Antarmuka modern berbasis Tailwind CSS.
 
 ---
 
-## 🚀 Fitur Utama
+## 👥 Hak Akses Pengguna
 
-* **Sistem Kasir Terkunci (POS):** Antarmuka transaksi cepat yang responsif bagi kasir untuk mempercepat antrean belanja.
-* **Cetak Stuk Thermal:** Desain struk belanja minimalis dengan perataan teks tengah (*center-aligned*) yang optimal untuk printer thermal ukuran 58mm/80mm.
-* **Kelola Pegawai Dinamis:** Fitur bagi Owner/Admin untuk mendaftarkan, memperbarui, atau menonaktifkan akun staf baru langsung dari aplikasi.
-* **Manajemen Inventaris:** Pemantauan sisa stok, batas minimum stok, pergerakan stok, dan laporan supplier secara real-time.
-* **Grafik Penjualan:** Dasbor interaktif visual untuk melacak pergerakan omzet 7 hari terakhir.
+Aplikasi ini memiliki sistem role-based access control dengan pembagian akses sebagai berikut:
+
+1. **Owner / Pemilik Toko**
+   - Mengelola seluruh data master.
+   - Memantau dashboard dan laporan penjualan.
+   - Mengakses fitur penuh aplikasi.
+
+2. **Kasir**
+   - Mengakses halaman POS dan transaksi penjualan.
+   - Melakukan checkout, mencetak nota, dan melihat riwayat transaksi.
 
 ---
+
+## 🔑 Akun Default / Credentials Demo
+
+Gunakan akun berikut untuk menguji aplikasi sesuai dengan peran masing-masing:
+
+| Peran (Role) | Email | Password |
+| :--- | :--- | :--- |
+| **Owner** | `owner@supermarketku.com` | `password` |
+| **Kasir** | `kasir@supermarketku.com` | `password` |
+
+---
+
+## 🛠️ Teknologi yang Digunakan
+
+- Laravel 12
+- PHP 8.3 / 8.5
+- MySQL
+- Tailwind CSS
+- Vite
+- DomPDF untuk export PDF
+- Maatwebsite Excel untuk export Excel
+
+---
+
+## 🧱 ERD (Entity Relationship Diagram)
+
+Berikut gambaran relasi antar entitas utama dalam sistem SupermarketKu:
+
+```mermaid
+erDiagram
+    ROLES ||--o{ USERS : has
+    USERS ||--o{ TRANSACTIONS : records
+    USERS ||--o{ PURCHASES : manages
+    CUSTOMERS ||--o{ TRANSACTIONS : buys
+    TRANSACTIONS ||--|{ TRANSACTION_DETAILS : contains
+    PRODUCTS ||--o{ TRANSACTION_DETAILS : sold_in
+    PRODUCTS ||--o{ PURCHASE_DETAILS : purchased_in
+    PRODUCTS ||--o{ PROMOTIONS : has
+    PRODUCTS ||--o{ STOCK_MOVEMENTS : logs
+    CATEGORIES ||--o{ PRODUCTS : groups
+    SUPPLIERS ||--o{ PRODUCTS : supplies
+    SUPPLIERS ||--o{ PURCHASES : receives
+    PURCHASES ||--|{ PURCHASE_DETAILS : contains
+    TRANSACTIONS ||--|| PAYMENTS : has
+```
+
+### Penjelasan Relasi Inti
+
+- Satu role dapat memiliki banyak user.
+- Satu user dapat mencatat banyak transaksi dan banyak pembelian stok.
+- Satu customer dapat memiliki banyak transaksi.
+- Satu transaksi memiliki banyak detail transaksi.
+- Satu produk dapat muncul di banyak detail transaksi dan detail pembelian.
+- Satu produk dapat memiliki banyak promosi dan banyak catatan pergerakan stok.
+- Satu kategori memiliki banyak produk.
+- Satu supplier dapat memasok banyak produk dan menerima banyak pembelian.
+- Satu pembelian memiliki banyak detail pembelian.
+- Satu transaksi memiliki satu pembayaran.
+
+---
+
+## 🔗 Relasi Web / Alur Aplikasi
+
+Diagram berikut menunjukkan hubungan antar modul utama pada aplikasi web:
+
+```mermaid
+flowchart LR
+    A[Login] --> B[Dashboard]
+    B --> C[POS / Kasir]
+    B --> D[Master Data]
+    B --> E[Transaksi]
+    B --> F[Laporan]
+    D --> G[Produk]
+    D --> H[Kategori]
+    D --> I[Supplier]
+    D --> J[Customer]
+    C --> K[Checkout]
+    K --> L[Receipt / Struk]
+    B --> M[Purchase]
+    M --> N[Stock Movement]
+    M --> O[Stock Opname]
+    B --> P[Promosi]
+    B --> Q[User Management]
+```
+
+### Alur Bisnis Utama
+
+- Pengguna masuk melalui halaman login lalu diarahkan ke dashboard sesuai role.
+- Kasir mengakses POS untuk membuat transaksi, melakukan checkout, dan mencetak struk.
+- Admin/Owner mengelola data master seperti produk, kategori, supplier, customer, dan pengguna.
+- Gudang mengelola pembelian stok dan stock opname untuk menjaga ketersediaan barang.
+- Sistem menghasilkan laporan penjualan yang dapat diekspor ke PDF atau Excel.
+
+---
+
+## 📦 Struktur Modul Utama
+
+- Users & Roles
+- Categories
+- Suppliers
+- Products
+- Customers
+- Promotions
+- Transactions & Transaction Details
+- Purchases & Purchase Details
+- Stock Movements
+- Payments
+
+---
+
+## ▶️ Cara Menjalankan Aplikasi
+
+### Prerequisite
+
+- PHP 8.3+
+- Composer
+- MySQL
+- Node.js + npm
+
+### Langkah Instalasi
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+npm install
+npm run build
+php artisan serve
+```
+
+Setelah server berjalan, buka alamat berikut di browser:
+
+```bash
+http://127.0.0.1:8000
+```
+
+---
+
+## 🧪 Testing
+
+Untuk menjalankan pengujian aplikasi:
+
+```bash
+php artisan test
+```
+
+---
+
+## 📄 Lisensi
+
+Proyek ini menggunakan lisensi MIT.
+
+---
+
+## 🤝 Kontribusi
+
+Jika Anda ingin berkontribusi, silakan fork repository ini, buat branch fitur, lalu kirim pull request.
